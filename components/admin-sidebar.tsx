@@ -1,7 +1,7 @@
 "use client"
 
 import type * as React from "react"
-import { Package, FolderOpen, Settings, Home, FileText, LogOut, Send } from "lucide-react"
+import { Package, FolderOpen, Settings, Home, FileText, LogOut, Send, User, ListOrdered, Gift } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useAuth } from "@/lib/auth"
@@ -31,19 +31,24 @@ const navigationItems = [
     icon: Package,
   },
   {
-    title: "Projects",
-    url: "/admin/projects",
-    icon: FolderOpen,
+    title: "Users",
+    url: "/admin/users",
+    icon: User,
   },
   {
-    title: "Blogs",
-    url: "/admin/blogs",
-    icon: FileText,
+    title: "Orders",
+    url: "/admin/orders",
+    icon: ListOrdered,
   },
+  // {
+  //   title: "Blogs",
+  //   url: "/admin/blogs",
+  //   icon: FileText,
+  // },
   {
-    title: "Requests",
-    url: "/admin/requests",
-    icon: Send,
+    title: "Promotions",
+    url: "/admin/promotions",
+    icon: Gift,
   },
   // {
   //   title: "Settings",

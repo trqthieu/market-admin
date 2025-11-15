@@ -3,14 +3,13 @@ import { toast } from '@/hooks/use-toast';
 
 // Types
 export interface Product {
-  id: string;
-  title: string;
-  image: string;
-  description: string;
-  linkSharepoint: string;
-  content: string;
-  range: string[];
-  position: number;
+  _id?: string
+  name: string
+  description: string
+  price: number
+  stock: number
+  category: string
+  images: string[]
 }
 
 export enum IndustryEnum {
@@ -92,8 +91,9 @@ export const productService = {
     limit?: number;
     search?: string;
   }): Promise<PaginatedResponse<Product>> => {
+    console.log("🚀 ~ params:", params)
     try {
-      const response = await apiClient.get('/products', { params });
+      const response = await apiClient.get('admin/products', { params });
       toast({
         title: 'Success',
         description: 'Products loaded successfully',
@@ -108,7 +108,7 @@ export const productService = {
   // Get single product
   getById: async (id: string): Promise<ApiResponse<Product>> => {
     try {
-      const response = await apiClient.get(`/products/${id}`);
+      const response = await apiClient.get(`/admin/products/${id}`);
       return response;
     } catch (error) {
       throw error;
@@ -120,7 +120,7 @@ export const productService = {
     productData: Omit<Product, 'id'>
   ): Promise<ApiResponse<Product>> => {
     try {
-      const response = await apiClient.post('/products', productData);
+      const response = await apiClient.post('/admin/products', productData);
       toast({
         title: 'Success',
         description: 'Product created successfully',
@@ -137,7 +137,7 @@ export const productService = {
     productData: Partial<Product>
   ): Promise<ApiResponse<Product>> => {
     try {
-      const response = await apiClient.put(`/products/${id}`, productData);
+      const response = await apiClient.put(`/admin/products/${id}`, productData);
       toast({
         title: 'Success',
         description: 'Product updated successfully',
@@ -151,7 +151,7 @@ export const productService = {
   // Delete product
   delete: async (id: string): Promise<ApiResponse<null>> => {
     try {
-      const response = await apiClient.delete(`/products/${id}`);
+      const response = await apiClient.delete(`/admin/products/${id}`);
       toast({
         title: 'Success',
         description: 'Product deleted successfully',
@@ -351,6 +351,237 @@ export const blogService = {
   },
 };
 
+
+export interface User {
+  _id?: string;
+  name: string;
+  email: string;
+  password?: string;
+  role: 'admin' | 'user';
+}
+
+export const userService = {
+  // Get all users
+  getAll: async (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  }): Promise<PaginatedResponse<User>> => {
+    try {
+      const response = await apiClient.get('admin/users', { params });
+      toast({
+        title: 'Success',
+        description: 'Users loaded successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Get single user
+  getById: async (id: string): Promise<ApiResponse<User>> => {
+    try {
+      const response = await apiClient.get(`/admin/users/${id}`);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Create user
+  create: async (userData: Omit<User, '_id'>): Promise<ApiResponse<User>> => {
+    try {
+      const response = await apiClient.post('/admin/users', userData);
+      toast({
+        title: 'Success',
+        description: 'User created successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Update user
+  update: async (
+    id: string,
+    userData: Partial<Omit<User, '_id'>>
+  ): Promise<ApiResponse<User>> => {
+    try {
+      const response = await apiClient.put(`/admin/users/${id}`, userData);
+      toast({
+        title: 'Success',
+        description: 'User updated successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Delete user
+  delete: async (id: string): Promise<ApiResponse<null>> => {
+    try {
+      const response = await apiClient.delete(`/admin/users/${id}`);
+      toast({
+        title: 'Success',
+        description: 'User deleted successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+};
+
+export interface OrderItem {
+  productId: string | Product;
+  quantity: number;
+  price: number;
+  total: number;
+}
+
+export interface Order {
+  _id?: string;
+  userId: string | User;
+  items: OrderItem[];
+  promotionId?: string | Promotion;
+  discountAmount: number;
+  subtotal: number;
+  total: number;
+  status: 'pending' | 'paid' | 'shipping' | 'completed' | 'cancelled';
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export const orderService = {
+  // Get all orders with pagination and search
+  getAll: async (params?: { page?: number; limit?: number; search?: string }) => {
+    try {
+      const response = await apiClient.get('/admin/orders', { params });
+      toast({ title: 'Success', description: 'Orders loaded successfully' });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Get single order by ID
+  getById: async (id: string) => {
+    try {
+      const response = await apiClient.get(`/admin/orders/${id}`);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Update order status
+  updateStatus: async (id: string, data: Partial<Order>) => {
+    try {
+      const response = await apiClient.patch(`/admin/orders/${id}/status`, data);
+      toast({ title: 'Success', description: 'Order updated successfully' });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Delete order
+  delete: async (id: string) => {
+    try {
+      const response = await apiClient.delete(`/admin/orders/${id}`);
+      toast({ title: 'Success', description: 'Order deleted successfully' });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+};
+
+
+
+export interface Promotion {
+  _id?: string;
+  code: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  active: boolean;
+  startAt?: string;
+  endAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  usedBy?: string | User;
+}
+
+export const promotionService = {
+  // Get all promotions
+  getAll: async (params?: { page?: number; limit?: number; search?: string }) => {
+    try {
+      const response = await apiClient.get('/admin/promotions', { params });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Get single promotion
+  getById: async (id: string) => {
+    try {
+      const response = await apiClient.get(`/admin/promotions/${id}`);
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Create promotion
+  create: async (data: Omit<Promotion, '_id' | 'active'>) => {
+    try {
+      const response = await apiClient.post('/admin/promotions', { ...data, active: true });
+      toast({
+        title: 'Success',
+        description: 'Promotion created successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Update promotion (cannot update active manually)
+  update: async (id: string, data: Partial<Omit<Promotion, 'active'>>) => {
+    try {
+      const response = await apiClient.put(`/admin/promotions/${id}`, data);
+      toast({
+        title: 'Success',
+        description: 'Promotion updated successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Delete promotion
+  delete: async (id: string) => {
+    try {
+      const response = await apiClient.delete(`/admin/promotions/${id}`);
+      toast({
+        title: 'Success',
+        description: 'Promotion deleted successfully',
+      });
+      return response;
+    } catch (error) {
+      throw error;
+    }
+  },
+};
+
+
+
+
 // Upload Service
 export const uploadService = {
   // Upload single file
@@ -450,7 +681,7 @@ export const authService = {
 };
 
 export const getImageUrl = (image: string): string => {
-  return image.startsWith('http')
+  return image?.startsWith('http')
     ? image
     : `${process.env.NEXT_PUBLIC_API_URL}/${image}`;
 };

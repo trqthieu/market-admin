@@ -1,29 +1,15 @@
 "use client"
 
-import type React from "react"
-
 import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { X, Upload, Plus } from "lucide-react"
-import { getImageUrl, uploadService } from "@/lib/api-services"
-import { CodeEditor } from "@/components/code-editor"
+import { getImageUrl, Product, uploadService } from "@/lib/api-services"
 
-interface Product {
-  _id?: string
-  title: string
-  content: string
-  image: string
-  description: string
-  linkSharepoint: string
-  range: string[]
-  position: number
-}
 
 interface ProductFormProps {
   product?: Product | null
@@ -33,25 +19,23 @@ interface ProductFormProps {
 
 export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
   const [formData, setFormData] = useState({
-    title: product?.title || "",
-    image: product?.image || "",
+    name: product?.name || "",
     description: product?.description || "",
-    content: product?.content || "",
-    linkSharepoint: product?.linkSharepoint || "",
-    range: product?.range || [],
-    position: product?.position || 1,
+    price: product?.price || 0,
+    stock: product?.stock || 0,
+    category: product?.category || "",
+    images: product?.images || [],
   })
-  const [newRange, setNewRange] = useState("")
-  const [isUploading, setIsUploading] = useState(false)
+  const [newImage, setNewImage] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isUploading, setIsUploading] = useState(false)
 
   const handleImageUpload = async (file: File) => {
     setIsUploading(true)
     try {
-
       const response = await uploadService.uploadFile(file)
-      const imageUrl = response.data.path;
-      setFormData((prev) => ({ ...prev, image: imageUrl }))
+      const imageUrl = response.data.path
+      setFormData(prev => ({ ...prev, images: [...prev.images, imageUrl] }))
     } catch (error) {
       console.error("Upload failed:", error)
     } finally {
@@ -61,26 +45,11 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      handleImageUpload(file)
-    }
+    if (file) handleImageUpload(file)
   }
 
-  const addRange = () => {
-    if (newRange.trim() && !formData.range.includes(newRange.trim())) {
-      setFormData((prev) => ({
-        ...prev,
-        range: [...prev.range, newRange.trim()],
-      }))
-      setNewRange("")
-    }
-  }
-
-  const removeRange = (rangeToRemove: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      range: prev.range.filter((r) => r !== rangeToRemove),
-    }))
+  const removeImage = (url: string) => {
+    setFormData(prev => ({ ...prev, images: prev.images.filter(img => img !== url) }))
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -104,139 +73,98 @@ export function ProductForm({ product, onSubmit, onCancel }: ProductFormProps) {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Name */}
             <div className="space-y-2">
-              <Label htmlFor="title">Product Title</Label>
+              <Label htmlFor="name">Product Name</Label>
               <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
-                placeholder="Enter product title"
+                id="name"
+                value={formData.name}
+                onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                placeholder="Enter product name"
                 required
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Product Image</Label>
-              <div className="flex items-center space-x-4">
-                {formData.image && (
-                  <img
-                    src={getImageUrl(formData.image) || "/placeholder.svg"}
-                    alt="Product preview"
-                    className="w-20 h-20 rounded-md object-cover"
-                  />
-                )}
-                <div className="flex-1">
-                  <Input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    accept="image/*"
-                    className="hidden"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isUploading}
-                  >
-                    <Upload className="mr-2 h-4 w-4" />
-                    {isUploading ? "Uploading..." : "Upload Image"}
-                  </Button>
-                </div>
-              </div>
-            </div>
-
+            {/* Description */}
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+                onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Enter product description"
                 rows={4}
-                required
               />
             </div>
 
+            {/* Price */}
             <div className="space-y-2">
-              <Label htmlFor="title">Link sharepoint</Label>
+              <Label htmlFor="price">Price</Label>
               <Input
-                id="title"
-                value={formData.linkSharepoint}
-                onChange={(e) => setFormData((prev) => ({ ...prev, linkSharepoint: e.target.value }))}
-                placeholder="Enter link sharepoint"
+                id="price"
+                type="number"
+                value={formData.price}
+                onChange={e => setFormData(prev => ({ ...prev, price: Number(e.target.value) }))}
+                placeholder="Enter price"
                 required
               />
             </div>
 
+            {/* Stock */}
             <div className="space-y-2">
-              <Label htmlFor="description">Content</Label>
-              {/* <CodeEditor
-                value={formData.content}
-                onChange={(value) => setFormData((prev) => ({ ...prev, content: value }))}
-                placeholder="Start writing your blog content... You can use Markdown formatting!"
-              /> */}
-
-               <CodeEditor
-                value={formData.content}
-                onChange={value =>
-                  setFormData(prev => ({ ...prev, content: value }))
-                }
-                onImageUpload={async file => {
-                  // Your upload logic here
-                  const response = await uploadService.uploadFile(file);
-                  return response.data.path; // Return the image URL
-                }}
-                placeholder='Start writing your content...'
+              <Label htmlFor="stock">Stock</Label>
+              <Input
+                id="stock"
+                type="number"
+                value={formData.stock}
+                onChange={e => setFormData(prev => ({ ...prev, stock: Number(e.target.value) }))}
+                placeholder="Enter stock quantity"
+                required
               />
-              <p className="text-xs text-muted-foreground">
-                Supports Markdown formatting: **bold**, *italic*, `code`, # headings, &gt; quotes, - lists, and more.
-              </p>
             </div>
 
+            {/* Category */}
             <div className="space-y-2">
-              <Label>Product Range</Label>
-              <div className="flex space-x-2">
-                <Input
-                  value={newRange}
-                  onChange={(e) => setNewRange(e.target.value)}
-                  placeholder="Add range category"
-                  onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addRange())}
-                />
-                <Button type="button" onClick={addRange} variant="outline">
-                  <Plus className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-2 mt-2">
-                {formData.range.map((range, index) => (
-                  <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                    {range}
-                    <button type="button" onClick={() => removeRange(range)} className="ml-1 hover:text-destructive">
+              <Label htmlFor="category">Category</Label>
+              <Input
+                id="category"
+                value={formData.category}
+                onChange={e => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                placeholder="Enter product category"
+              />
+            </div>
+
+            {/* Images */}
+            <div className="space-y-2">
+              <Label>Images</Label>
+              <div className="flex items-center space-x-4">
+                {formData.images.map((img, idx) => (
+                  <div key={idx} className="relative">
+                    <img src={getImageUrl(img) || "/placeholder.svg"} className="w-20 h-20 object-cover rounded-md" />
+                    <button
+                      type="button"
+                      onClick={() => removeImage(img)}
+                      className="absolute top-0 right-0 bg-black/50 text-white rounded-full p-1 hover:bg-red-500"
+                    >
                       <X className="h-3 w-3" />
                     </button>
-                  </Badge>
+                  </div>
                 ))}
+                <Input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <Button type="button" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                  <Upload className="mr-2 h-4 w-4" />
+                  {isUploading ? "Uploading..." : "Add Image"}
+                </Button>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="position">Position</Label>
-              <Select
-                value={formData.position.toString()}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, position: Number.parseInt(value) }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select position" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">Position 1</SelectItem>
-                  <SelectItem value="2">Position 2</SelectItem>
-                  <SelectItem value="3">Position 3</SelectItem>
-                  <SelectItem value="4">Position 4</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
+            {/* Actions */}
             <div className="flex justify-end space-x-2">
               <Button type="button" variant="outline" onClick={onCancel}>
                 Cancel

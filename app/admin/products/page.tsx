@@ -17,13 +17,12 @@ import { getImageUrl, productService } from '@/lib/api-services';
 
 interface Product {
   _id?: string;
-  title: string;
-  content: string;
-  image: string;
+  name: string;
   description: string;
-  linkSharepoint: string;
-  range: string[];
-  position: number;
+  price: number;
+  stock: number;
+  category: string;
+  images: string[];
 }
 
 export default function ProductsPage() {
@@ -37,7 +36,10 @@ export default function ProductsPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await productService.getAll({ page, search: searchTerm });
+        const response = await productService.getAll({
+          page,
+          search: searchTerm ?? '',
+        });
         setProducts(response.data.data);
         setTotalPages(response.data.totalPages);
       } catch (error) {
@@ -48,20 +50,17 @@ export default function ProductsPage() {
   }, [page, searchTerm]);
 
   const handleAddProduct = async (productData: Omit<Product, '_id'>) => {
-    const newProduct: Product = { ...productData };
-    const result = await productService.create(newProduct);
+    const result = await productService.create(productData);
     setProducts([result.data, ...products]);
     setIsFormOpen(false);
   };
 
   const handleEditProduct = async (productData: Omit<Product, '_id'>) => {
     if (editingProduct?._id) {
-      await productService.update(editingProduct._id, productData);
+      const result = await productService.update(editingProduct._id, productData);
       setProducts(
         products.map((p) =>
-          p._id === editingProduct._id
-            ? { ...productData, _id: editingProduct._id }
-            : p
+          p._id === editingProduct._id ? result.data : p
         )
       );
       setEditingProduct(null);
@@ -105,16 +104,16 @@ export default function ProductsPage() {
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-3">
-                  <img
-                    src={getImageUrl(product.image) || '/placeholder.svg'}
-                    alt={product.title}
-                    className="w-12 h-12 rounded-md object-cover"
-                  />
+                  {product.images?.[0] && (
+                    <img
+                      src={getImageUrl(product.images[0]) || '/placeholder.svg'}
+                      alt={product.name}
+                      className="w-12 h-12 rounded-md object-cover"
+                    />
+                  )}
                   <div>
-                    <CardTitle className="text-lg">{product.title}</CardTitle>
-                    <Badge variant="secondary">
-                      Position {product.position}
-                    </Badge>
+                    <CardTitle className="text-lg">{product.name}</CardTitle>
+                    <Badge variant="secondary">{product.category || 'No Category'}</Badge>
                   </div>
                 </div>
                 <div className="flex space-x-1">
@@ -142,12 +141,9 @@ export default function ProductsPage() {
               <CardDescription className="mb-3">
                 {product.description}
               </CardDescription>
-              <div className="flex flex-wrap gap-1">
-                {product.range.map((range, index) => (
-                  <Badge key={index} variant="outline">
-                    {range}
-                  </Badge>
-                ))}
+              <div className="flex flex-col gap-1">
+                <span>Price: ${product.price}</span>
+                <span>Stock: {product.stock}</span>
               </div>
             </CardContent>
           </Card>
