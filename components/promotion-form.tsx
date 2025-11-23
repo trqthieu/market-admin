@@ -36,6 +36,7 @@ export function PromotionForm({
     code: promotion?.code || "",
     discountType: promotion?.discountType || "percent",
     discountValue: promotion?.discountValue || 0,
+    quantity: promotion?.quantity || 0,
     startAt: promotion?.startAt || "",
     endAt: promotion?.endAt || "",
   });
@@ -117,10 +118,30 @@ export function PromotionForm({
             </div>
 
             <div className="space-y-2">
+              <Label htmlFor="quantity">Quantity</Label>
+              <Input
+                id="quantity"
+                type="number"
+                min={0}
+                value={formData.quantity}
+                onChange={(e) =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    quantity: Number(e.target.value),
+                  }))
+                }
+                placeholder="Enter discount value"
+                required
+                disabled={isInactive}
+              />
+            </div>
+
+            <div className="space-y-2">
               <Label htmlFor="discountValue">Discount Value</Label>
               <Input
                 id="discountValue"
                 type="number"
+                min={0}
                 value={formData.discountValue}
                 onChange={(e) =>
                   setFormData((prev) => ({
@@ -159,21 +180,6 @@ export function PromotionForm({
                 disabled={isInactive}
               />
             </div>
-
-            {/* Display Used By if promotion is inactive */}
-            {isInactive && promotion?.usedBy && (
-              <div className="space-y-2">
-                <Label>Used By</Label>
-                <Input
-                  value={
-                    typeof promotion.usedBy === "string"
-                      ? promotion?.usedBy
-                      : `${promotion.usedBy.name} (${promotion.usedBy.email})`
-                  }
-                  disabled
-                />
-              </div>
-            )}
 
             <div className="flex justify-end space-x-2">
               <Button type="button" variant="outline" onClick={onCancel}>

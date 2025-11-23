@@ -507,12 +507,12 @@ export interface Promotion {
   code: string;
   discountType: 'percent' | 'fixed';
   discountValue: number;
+  quantity: number;
   active: boolean;
   startAt?: string;
   endAt?: string;
   createdAt?: string;
   updatedAt?: string;
-  usedBy?: string | User;
 }
 
 export const promotionService = {

@@ -91,6 +91,7 @@ export default function PromotionsPage() {
             <TableRow>
               <TableHead>Code</TableHead>
               <TableHead>Type</TableHead>
+              <TableHead>Quantity</TableHead>
               <TableHead>Value</TableHead>
               <TableHead>Start Date</TableHead>
               <TableHead>End Date</TableHead>
@@ -104,6 +105,7 @@ export default function PromotionsPage() {
                 <TableRow key={p._id}>
                   <TableCell>{p.code}</TableCell>
                   <TableCell>{p.discountType}</TableCell>
+                  <TableCell>{p.quantity}</TableCell>
                   <TableCell>{p.discountValue}</TableCell>
                   <TableCell>{p.startAt ? new Date(p.startAt).toLocaleDateString() : 'N/A'}</TableCell>
                   <TableCell>{p.endAt ? new Date(p.endAt).toLocaleDateString() : 'N/A'}</TableCell>
